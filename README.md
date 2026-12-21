@@ -1,6 +1,6 @@
-# lift-league
+# Lift League
 
-A lift league for Hevy. Next.js (App Router) and TypeScript.
+Challenge any friend on Hevy, whatever they lift. Built for Hevy Labs with Next.js and TypeScript, and hosted on Vercel.
 
 ## Run locally
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The app runs at http://localhost:3000 and the health check at http://localhost:3000/api/health.
+Open http://localhost:3000. The health check is at `/api/health`.
 
 ## Checks
 
@@ -18,6 +18,6 @@ npm run lint
 npm run build
 ```
 
-## Deploy
+## Roadmap
 
-Vercel detects Next.js with no extra configuration. Import the repository in Vercel, or run `vercel` for a preview deployment.
+See [ROADMAP.md](ROADMAP.md).
