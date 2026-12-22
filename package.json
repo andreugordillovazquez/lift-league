@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@neon/env": "^2.1.31",
     "@vercel/functions": "^4.0.7",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
