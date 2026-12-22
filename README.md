@@ -11,6 +11,8 @@ npm run dev
 
 Open http://localhost:3000. The health check is at `/api/health`.
 
+The app needs a `DATABASE_URL` in `.env.local` pointing at the Neon Postgres database.
+
 ## Checks
 
 ```sh
