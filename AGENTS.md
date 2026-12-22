@@ -14,7 +14,7 @@ A lift league for Hevy, built for the Hevy Labs hackathon. See [ROADMAP.md](ROAD
 
 - The app connects to Postgres through a pool in `src/db/index.ts`, and `/api/health` checks the connection.
 - The Neon project `Lift League` (`patient-credit-66710712`, Frankfurt) exists and is declared in `neon.ts`. `neon env pull` writes `DATABASE_URL` to `.env.local`.
-- The health check has not been run against Neon yet: the cloud session cannot open Postgres connections.
+- The health check passed against Neon on 22 Dec, run from a local machine. The cloud session cannot open Postgres connections.
 - Nothing is deployed to Vercel yet.
 
 <!-- BEGIN:nextjs-agent-rules -->
