@@ -8,12 +8,14 @@ A lift league for Hevy, built for the Hevy Labs hackathon. See [ROADMAP.md](ROAD
 - **Database:** Neon Postgres in Frankfurt (`aws-eu-central-1`), because the data must stay in the EU. Create the project directly in Neon, not through the Vercel Marketplace.
 - **Data access:** Drizzle with the `pg` driver, which supports the row-locking transactions that Hevy token refresh needs. The client is in `src/db/index.ts` and reads `DATABASE_URL`.
 - **Accounts:** this is a personal project. Before creating anything in Vercel, Neon, or any other service, check which account the tool is logged in to and confirm it is the personal one, never a work account.
-- **Commits:** use the personal email as author, not a work one. Set it per clone with `git config user.email`.
+- **Commits:** use the personal email and the owner's own name as author, not a work email and not Claude. Never add `Co-Authored-By`, `Claude-Session` or any other Claude attribution to commits or pull requests. Set the author per clone with `git config user.name` and `user.email`.
+- **Branches:** name them `fix/<topic>` for a bug fix and `feat/<topic>` for a new feature, never `claude/`. This applies even when a session is assigned a `claude/` branch.
 
 ## State on 22 Dec 2026
 
-- The app connects to Postgres and `/api/health` checks the connection.
-- No Neon project exists yet, so `DATABASE_URL` has to be created and put in `.env.local`.
+- The app connects to Postgres through a pool in `src/db/index.ts`, and `/api/health` checks the connection.
+- The Neon project `Lift League` (`patient-credit-66710712`, Frankfurt) exists and is declared in `neon.ts`. `neon env pull` writes `DATABASE_URL` to `.env.local`.
+- The health check passed against Neon on 22 Dec, run from a local machine. The cloud session cannot open Postgres connections.
 - Nothing is deployed to Vercel yet.
 
 <!-- BEGIN:nextjs-agent-rules -->
