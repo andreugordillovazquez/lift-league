@@ -20,7 +20,7 @@ Each step ends with a check that must pass before the next one starts. Dates are
 - [x] Scaffold the Next.js app with a health check
 - [ ] Deploy to Vercel and confirm the health check responds on the live URL
 - [x] Connect the app to Postgres with Drizzle, with the health check testing the connection
-- [ ] Create the Neon Postgres project in Frankfurt
+- [x] Create the Neon Postgres project in Frankfurt
 - [ ] Set up environment variables for local development and Vercel
 - [ ] Join the Hevy Labs Discord and send the open questions to Hevy
 
