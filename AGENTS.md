@@ -10,6 +10,7 @@ A lift league for Hevy, built for the Hevy Labs hackathon. See [ROADMAP.md](ROAD
 - **Accounts:** this is a personal project. Before creating anything in Vercel, Neon, or any other service, check which account the tool is logged in to and confirm it is the personal one, never a work account.
 - **Commits:** use the personal email and the owner's own name as author, not a work email and not Claude. Never add `Co-Authored-By`, `Claude-Session` or any other Claude attribution to commits or pull requests. Set the author per clone with `git config user.name` and `user.email`.
 - **Branches:** name them `fix/<topic>` for a bug fix and `feat/<topic>` for a new feature, never `claude/`. This applies even when a session is assigned a `claude/` branch.
+- **Tests:** every new feature comes with tests in the same pull request, and every bug fix with a test that fails without it. There is no test runner yet: the first pull request that needs one adds it, along with an `npm test` script and a matching step in `.github/workflows/ci.yml`.
 
 ## State on 22 Dec 2026
 
