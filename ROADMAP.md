@@ -19,7 +19,8 @@ Each step ends with a check that must pass before the next one starts. Dates are
 
 - [x] Scaffold the Next.js app with a health check
 - [ ] Deploy to Vercel and confirm the health check responds on the live URL
-- [ ] Create the Postgres database, hosted in the EU
+- [x] Connect the app to Postgres with Drizzle, with the health check testing the connection
+- [ ] Create the Neon Postgres project in Frankfurt
 - [ ] Set up environment variables for local development and Vercel
 - [ ] Join the Hevy Labs Discord and send the open questions to Hevy
 
@@ -97,10 +98,14 @@ Each step ends with a check that must pass before the next one starts. Dates are
 - [ ] Open to everyone the day approval arrives: r/Hevy, Discord, and our contacts
 - [ ] Short vertical video for the launch
 
+## Decisions made
+
+- **Hosting:** Vercel, not a VPS.
+- **Database:** Neon Postgres in the EU, with Drizzle.
+
 ## Open decisions
 
 - **Name:** Lift League or Evens.
-- **Database provider:** Postgres is assumed, but the provider is not chosen.
 - **Background work on Vercel:** how the webhook hands work off without a long-running worker.
 - **Live scoreboard:** polling or streaming.
 - **Who does what:** the split between the two developers.

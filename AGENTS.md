@@ -1,3 +1,21 @@
+# Lift League
+
+A lift league for Hevy, built for the Hevy Labs hackathon. See [ROADMAP.md](ROADMAP.md) for the steps and the open decisions.
+
+## Decisions so far
+
+- **Hosting:** Vercel, not a VPS. Avoid anything that needs a long-running process, such as a polling queue worker or long-lived Server-Sent Events.
+- **Database:** Neon Postgres in Frankfurt (`aws-eu-central-1`), because the data must stay in the EU. Create the project directly in Neon, not through the Vercel Marketplace.
+- **Data access:** Drizzle with the `pg` driver, which supports the row-locking transactions that Hevy token refresh needs. The client is in `src/db/index.ts` and reads `DATABASE_URL`.
+- **Accounts:** this is a personal project. Before creating anything in Vercel, Neon, or any other service, check which account the tool is logged in to and confirm it is the personal one, never a work account.
+- **Commits:** use the personal email as author, not a work one. Set it per clone with `git config user.email`.
+
+## State on 22 Dec 2026
+
+- The app connects to Postgres and `/api/health` checks the connection.
+- No Neon project exists yet, so `DATABASE_URL` has to be created and put in `.env.local`.
+- Nothing is deployed to Vercel yet.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
