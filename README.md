@@ -15,7 +15,7 @@ cd lift-league
 npm install
 ```
 
-[Connect the database](#connect-the-database), then start the app:
+[Connect the database](#connect-the-database) and [Hevy](#connect-hevy), then start the app:
 
 ```sh
 npm run dev
@@ -50,10 +50,40 @@ Local development uses the `dev` branch of the Neon Postgres database. Productio
 
 `.env.local` holds the database password and is ignored by git. Never commit it.
 
+### Change the schema
+
+Edit `src/db/schema.ts`, then create a migration and apply it to the `dev` branch:
+
+```sh
+npm run db:generate
+npm run db:migrate
+```
+
+Production does not run migrations on deploy yet, so apply them there before merging.
+
+## Connect Hevy
+
+Signing in needs a [Hevy OAuth app](https://developers.hevy.com/apps) with the `modify-workout` scope and this redirect URL:
+
+```
+http://localhost:3000/api/auth/hevy/callback
+```
+
+Ask the project owner for the development app's credentials, and add them to `.env.local`:
+
+```sh
+HEVY_CLIENT_ID="<client id>"
+HEVY_CLIENT_SECRET="<client secret>"
+TOKEN_ENCRYPTION_KEY="<development key>"
+```
+
+`TOKEN_ENCRYPTION_KEY` encrypts the Hevy tokens in the database, so everyone who uses the `dev` branch needs the same one. Production has its own, created with `openssl rand -base64 32`.
+
 ## Checks
 
 ```sh
 npm run lint
+npm test
 npm run build
 ```
 
