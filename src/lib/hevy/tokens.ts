@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { hevyTokens, users } from "@/db/schema";
+import { hevyTokens, users, workouts } from "@/db/schema";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { HevyTokenError, refreshTokens, type TokenSet } from "./oauth";
 
@@ -36,8 +36,17 @@ export async function saveConnection(
   });
 }
 
-export async function deleteTokens(userId: string) {
-  await db.delete(hevyTokens).where(eq(hevyTokens.userId, userId));
+/**
+ * Deletes the tokens and everything read through them. Hevy's terms require it
+ * when a connection ends.
+ */
+export async function forgetConnection(
+  userId: string,
+  tx: Pick<typeof db, "delete" | "update"> = db,
+) {
+  await tx.delete(hevyTokens).where(eq(hevyTokens.userId, userId));
+  await tx.delete(workouts).where(eq(workouts.userId, userId));
+  await tx.update(users).set({ importedAt: null }).where(eq(users.id, userId));
 }
 
 /**
@@ -69,7 +78,7 @@ export async function getAccessToken(userId: string): Promise<string | null> {
       // 400 is OAuth's invalid_grant: the token was revoked or already used.
       // Other failures may be temporary, so the token is kept.
       if (error instanceof HevyTokenError && error.status === 400) {
-        await tx.delete(hevyTokens).where(eq(hevyTokens.userId, userId));
+        await forgetConnection(userId, tx);
         return null;
       }
       throw error;

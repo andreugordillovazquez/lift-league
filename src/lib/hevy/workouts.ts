@@ -1,4 +1,4 @@
-import { deleteTokens, getAccessToken } from "./tokens";
+import { forgetConnection, getAccessToken } from "./tokens";
 
 const API_URL = "https://api.hevyapp.com";
 
@@ -16,35 +16,54 @@ export type Workout = {
   title: string;
   start_time: string;
   end_time: string;
-  exercises: { index: number; title: string; sets: WorkoutSet[] }[];
+  exercises: {
+    index: number;
+    title: string;
+    exercise_template_id: string;
+    sets: WorkoutSet[];
+  }[];
 };
 
 export type LatestWorkout =
   | { status: "ok"; workout: Workout | null }
   | { status: "reconnect" };
 
-/** Reads the user's most recent workout from Hevy, without storing it. */
-export async function getLatestWorkout(userId: string): Promise<LatestWorkout> {
+/**
+ * Reads one page of 10 workouts, or returns null if the user has to connect
+ * again. Pages after the last one are empty.
+ */
+export async function fetchWorkouts(
+  userId: string,
+  page: number,
+): Promise<Workout[] | null> {
   const accessToken = await getAccessToken(userId);
-  if (!accessToken) return { status: "reconnect" };
+  if (!accessToken) return null;
 
-  // Hevy does not document the order, so pick the newest of the first page.
-  const response = await fetch(`${API_URL}/v1/workouts?page=1&pageSize=10`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    signal: AbortSignal.timeout(10_000),
-  });
+  const response = await fetch(
+    `${API_URL}/v1/workouts?page=${page}&pageSize=10`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(10_000),
+    },
+  );
   if (response.status === 401) {
     // The user disconnected the app from their Hevy settings.
-    await deleteTokens(userId);
-    return { status: "reconnect" };
+    await forgetConnection(userId);
+    return null;
   }
-  // Treat a page that does not exist as an account without workouts.
-  if (response.status === 404) return { status: "ok", workout: null };
+  if (response.status === 404) return [];
   if (!response.ok) {
     throw new Error(`Hevy's workouts endpoint answered ${response.status}`);
   }
+  return ((await response.json()) as { workouts: Workout[] }).workouts;
+}
 
-  const { workouts } = (await response.json()) as { workouts: Workout[] };
+/** Reads the user's most recent workout from Hevy, without storing it. */
+export async function getLatestWorkout(userId: string): Promise<LatestWorkout> {
+  const workouts = await fetchWorkouts(userId, 1);
+  if (!workouts) return { status: "reconnect" };
+
+  // Hevy does not document the order, so pick the newest of the first page.
   const [latest = null] = workouts.toSorted(
     (a, b) => Date.parse(b.start_time) - Date.parse(a.start_time),
   );

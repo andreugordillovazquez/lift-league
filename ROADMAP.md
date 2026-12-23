@@ -18,20 +18,20 @@ Each step ends with a check that must pass before the next one starts. Dates are
 ## Step 0: Foundations
 
 - [x] Scaffold the Next.js app with a health check
-- [ ] Deploy to Vercel and confirm the health check responds on the live URL
+- [x] Deploy to Vercel and confirm the health check responds on the live URL
 - [x] Connect the app to Postgres with Drizzle, with the health check testing the connection
 - [x] Create the Neon Postgres project in Frankfurt
-- [ ] Set up environment variables for local development and Vercel
+- [x] Set up environment variables for local development and Vercel
 - [ ] Join the Hevy Labs Discord and send the open questions to Hevy
 
 **Done when:** the live URL serves the app and can read from the database.
 
 ## Step 1: Prove the Hevy integration (by 23 Dec)
 
-- [ ] Create the Hevy developer app with the `modify-workout` scope
-- [ ] Sign in with Hevy through OAuth and store the user
-- [ ] Store tokens encrypted and refresh them under a database lock, because each refresh token works once
-- [ ] Read one page of workouts for the signed-in user
+- [x] Create the Hevy developer app with the `modify-workout` scope
+- [x] Sign in with Hevy through OAuth and store the user
+- [x] Store tokens encrypted and refresh them under a database lock, because each refresh token works once
+- [x] Read one page of workouts for the signed-in user
 - [ ] Upload an image to a real workout with `POST /v1/workouts/{id}/images`
 
 **Done when:** the image is visible on the workout inside the Hevy app.
@@ -40,9 +40,9 @@ Each step ends with a check that must pass before the next one starts. Dates are
 
 ## Step 2: Import and scoring engine
 
-- [ ] Import the last 12 weeks of workouts on connect
-- [ ] Store derived results and per-exercise bests only, never full workouts
-- [ ] Decide which sessions are valid: at least 15 minutes and 5 working sets, with sessions under 3 hours apart merged
+- [x] Import the last 12 weeks of workouts on connect
+- [x] Store derived results and per-exercise bests only, never full workouts
+- [x] Decide which sessions are valid: at least 15 minutes and 5 working sets, with sessions under 3 hours apart merged
 - [ ] Build the scoring engine as pure code with no network or database access
 - [ ] Score consistency (50 points), performance (35 points), and mission (15 points)
 - [ ] Calculate the handicap from the last 8 weeks

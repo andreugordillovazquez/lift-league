@@ -9,6 +9,8 @@ import {
   type Workout,
 } from "@/lib/hevy/workouts";
 import { getSessionUser, SESSION_COOKIE } from "@/lib/session";
+import { getTrainingSummary } from "@/lib/training/summary";
+import { importIfStale } from "@/lib/training/import";
 import { LocalDate } from "./local-date";
 
 const ERRORS: Record<string, string> = {
@@ -70,6 +72,52 @@ async function Dashboard() {
         <WorkoutCard workout={latest.workout} />
       ) : (
         <p>You have no workouts in Hevy yet.</p>
+      )}
+      <Suspense
+        fallback={<p className="opacity-70">Reading your last 12 weeks…</p>}
+      >
+        <TrainingHistory userId={user.id} />
+      </Suspense>
+    </section>
+  );
+}
+
+async function TrainingHistory({ userId }: { userId: string }) {
+  try {
+    await importIfStale(userId);
+  } catch (error) {
+    console.error("Could not import the training history", error);
+    return <p role="alert">We could not read your last 12 weeks from Hevy.</p>;
+  }
+
+  const { sessions, exercises } = await getTrainingSummary(userId);
+  const valid = sessions.filter((session) => session.isValid).length;
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border border-foreground/15 p-6">
+      <header>
+        <p className="text-sm opacity-70">Your last 12 weeks</p>
+        <h2 className="text-2xl font-semibold">
+          {valid} {valid === 1 ? "session" : "sessions"}
+        </h2>
+        <p className="text-sm opacity-70">
+          {(valid / 12).toFixed(1)} per week
+          {valid < sessions.length &&
+            ` · ${sessions.length - valid} too short to count`}
+        </p>
+      </header>
+      {exercises.length > 0 && (
+        <div>
+          <h3 className="font-medium">Your most frequent exercises</h3>
+          <ul className="text-sm opacity-70">
+            {exercises.map((exercise) => (
+              <li key={exercise.id}>
+                {exercise.title}: {exercise.workouts}×
+                {exercise.estimatedOneRepMaxKg !== null &&
+                  `, estimated 1RM ${exercise.estimatedOneRepMaxKg.toFixed(1)} kg`}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
