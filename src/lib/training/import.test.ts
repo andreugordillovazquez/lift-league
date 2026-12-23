@@ -136,6 +136,16 @@ test("keeps the stored history when Hevy fails halfway", async () => {
   expect((await db.select().from(workouts)).map((w) => w.id)).toEqual(["a"]);
 });
 
+test("keeps the stored history when Hevy returns an invalid workout date", async () => {
+  stubPages([hevyWorkout("a", 1)]);
+  await importWorkouts("jane");
+  const invalid = hevyWorkout("bad", 1);
+  invalid.start_time = "invalid";
+  stubPages([invalid]);
+  await expect(importWorkouts("jane")).rejects.toThrow("invalid start time");
+  expect((await db.select().from(workouts)).map((w) => w.id)).toEqual(["a"]);
+});
+
 test("deletes the history when the user disconnects in Hevy", async () => {
   stubPages([hevyWorkout("a", 1)]);
   await importWorkouts("jane");

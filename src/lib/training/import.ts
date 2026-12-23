@@ -2,30 +2,12 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { exerciseBests, users, workouts } from "@/db/schema";
-import { fetchWorkouts, type Workout } from "@/lib/hevy/workouts";
+import { fetchWorkoutsSince } from "@/lib/hevy/workouts";
 import { deriveWorkout } from "./derive";
 
 const HISTORY_MS = 12 * 7 * 24 * 60 * 60 * 1000;
 // Until webhooks keep the history up to date, read it again after an hour.
 const STALE_AFTER_MS = 60 * 60 * 1000;
-
-/**
- * Reads the workouts that started after a date, or returns null if the user
- * has to connect again.
- */
-async function fetchWorkoutsSince(userId: string, since: number) {
-  // By id, because a workout moves to the next page if one is added meanwhile.
-  const found = new Map<string, Workout>();
-  for (let page = 1; ; page++) {
-    const workouts = await fetchWorkouts(userId, page);
-    if (!workouts) return null;
-
-    const recent = workouts.filter((w) => Date.parse(w.start_time) >= since);
-    for (const workout of recent) found.set(workout.id, workout);
-    // Hevy lists the newest first, so the pages that follow are older.
-    if (recent.length === 0) return [...found.values()];
-  }
-}
 
 /** Replaces the stored history with the last 12 weeks from Hevy. */
 export async function importWorkouts(userId: string) {

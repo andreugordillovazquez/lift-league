@@ -86,6 +86,15 @@ test("handles bodyweight, cardio, empty sets and repeated exercises", () => {
   });
 });
 
+test("does not estimate strength from invalid weight or repetitions", () => {
+  const { bests } = deriveWorkout(workout(["bench", [
+    set({ weight_kg: 100, reps: -1 }),
+    set({ weight_kg: -50, reps: 5 }),
+    set({ weight_kg: Infinity, reps: 5 }),
+  ]]));
+  expect(bests[0].estimatedOneRepMaxKg).toBeNull();
+});
+
 function summary(id: string, start: string, end: string, workingSets: number) {
   return {
     id,
