@@ -4,7 +4,7 @@ Challenge any friend on Hevy, whatever they lift. Built for Hevy Labs with Next.
 
 ## Run locally
 
-You need Node.js 22, the version CI uses, and a recent version of Git, because the repository uses SHA-256.
+You need Node.js 26 with npm 11 or later, the versions CI and Vercel use, and a recent version of Git, because the repository uses SHA-256.
 
 ```sh
 git clone https://github.com/andreugordillovazquez/lift-league
