@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 
@@ -41,6 +42,8 @@ async function SignInError({
 
 async function Dashboard() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  // Checking expiry needs the current time, so this must run on every request.
+  await io();
   const user = await getSessionUser(token);
   if (!user) return <ConnectButton />;
 
