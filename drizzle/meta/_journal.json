@@ -8,6 +8,13 @@
       "when": 1798016638284,
       "tag": "0000_hevy_connection",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798018618224,
+      "tag": "0001_training_history",
+      "breakpoints": true
     }
   ]
 }
