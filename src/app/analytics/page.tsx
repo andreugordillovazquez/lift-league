@@ -5,6 +5,8 @@ import { Suspense } from "react";
 
 import { fetchWorkoutsSince } from "@/lib/hevy/workouts";
 import { getSessionUser, SESSION_COOKIE } from "@/lib/session";
+import { deriveWorkout } from "@/lib/training/derive";
+import type { ExerciseObservation } from "@/lib/training/levels";
 import {
   analyticsWindowStart,
   buildAnalytics,
@@ -14,6 +16,7 @@ import {
 import { AppHeader } from "../app-header";
 import { BarChart, LineChart } from "./charts";
 import { ExerciseCharts } from "./exercise-charts";
+import { StrengthLevels } from "./strength-levels";
 
 const number = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 const format = (value: number) => number.format(value);
@@ -47,9 +50,25 @@ async function AuthenticatedDashboard() {
 
   const now = new Date();
   let data: Analytics | null;
+  let strengthHistory: ExerciseObservation[] = [];
   try {
-    const workouts = await fetchWorkoutsSince(user.id, analyticsWindowStart(now));
+    const strengthStart = now.getTime() - 12 * 7 * 24 * 60 * 60 * 1000;
+    const workouts = await fetchWorkoutsSince(user.id, Math.min(analyticsWindowStart(now), strengthStart));
     data = workouts === null ? null : buildAnalytics(workouts, now);
+    if (workouts) {
+      strengthHistory = workouts.flatMap((workout) => {
+        const date = Date.parse(workout.start_time);
+        if (date < strengthStart || date > now.getTime()) return [];
+        const bests = new Map(deriveWorkout(workout).bests.map((best) => [best.exerciseTemplateId, best]));
+        const exercises = new Map(workout.exercises.map((exercise) => [exercise.exercise_template_id, exercise.title]));
+        return [...exercises].map(([id, title]) => ({
+          id,
+          title,
+          date: new Date(date).toISOString(),
+          estimatedOneRepMaxKg: bests.get(id)?.estimatedOneRepMaxKg ?? null,
+        }));
+      });
+    }
   } catch (error) {
     console.error("Could not load analytics from Hevy", error);
     return <div className="mx-auto max-w-xl p-8"><Link href="/">← Lift League</Link><p role="alert" className="mt-8">Could not load your workouts from Hevy. Please try again later.</p></div>;
@@ -57,7 +76,7 @@ async function AuthenticatedDashboard() {
   if (!data) {
     return <div className="mx-auto max-w-xl p-8"><p>Your Hevy connection ended.</p><a className="mt-4 inline-block text-lime-300" href="/api/auth/hevy">Connect again →</a></div>;
   }
-  return <Dashboard data={data} username={user.username} />;
+  return <Dashboard data={data} username={user.username} strengthHistory={strengthHistory} />;
 }
 
 function Card({ label, value, note }: { label: string; value: string; note: string }) {
@@ -103,7 +122,7 @@ function Insights({ data }: { data: Analytics }) {
   );
 }
 
-function Dashboard({ data, username }: { data: Analytics; username: string }) {
+function Dashboard({ data, username, strengthHistory }: { data: Analytics; username: string; strengthHistory: ExerciseObservation[] }) {
   const lastWeek = data.weeks.at(-1)!;
   const lastEight = data.weeks.slice(-8);
   const acute = lastWeek.volume;
@@ -136,7 +155,7 @@ function Dashboard({ data, username }: { data: Analytics; username: string }) {
         <span className="rounded-full border border-white/10 px-4 py-2 text-xs text-slate-300">Last 12 weeks · UTC days</span>
       </div>
       <nav aria-label="Dashboard sections" className="mb-10 flex flex-wrap gap-2 text-sm">
-        {[["#overview", "Overview"], ["#performance", "Performance"], ["#load", "Training load"], ["#habits", "Habits"]].map(([href, text]) => <a key={href} href={href} className="rounded-full border border-white/10 px-4 py-2 text-slate-300 hover:border-lime-300/60 hover:text-white">{text}</a>)}
+        {[["#overview", "Overview"], ["#performance", "Performance"], ["#strength-levels", "Strength levels"], ["#load", "Training load"], ["#habits", "Habits"]].map(([href, text]) => <a key={href} href={href} className="rounded-full border border-white/10 px-4 py-2 text-slate-300 hover:border-lime-300/60 hover:text-white">{text}</a>)}
       </nav>
       {data.workoutCount === 0 && <p role="status" className="mb-8 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">No workouts found in the last 12 weeks. Connect a Hevy account with recorded workouts to populate this dashboard.</p>}
 
@@ -181,6 +200,8 @@ function Dashboard({ data, username }: { data: Analytics; username: string }) {
           </Unavailable>
         </div>
       </section>
+
+      <StrengthLevels observations={strengthHistory} />
 
       <section id="load" className="mt-16 scroll-mt-6">
         <SectionTitle eyebrow="03 / Training load" title="How your load changes" description="A descriptive view of recorded external-weight volume, not a fatigue assessment." />

@@ -44,10 +44,14 @@ export function estimateOneRepMax(weightKg: number, reps: number) {
 }
 
 function measure(set: WorkoutSet): Measures {
+  const weight = set.weight_kg;
+  const reps = set.reps;
+  const validWeight = weight !== null && Number.isFinite(weight) && weight > 0;
+  const validReps = reps !== null && Number.isFinite(reps) && reps > 0;
   return {
     estimatedOneRepMaxKg:
-      set.weight_kg && set.reps
-        ? estimateOneRepMax(set.weight_kg, set.reps)
+      validWeight && validReps
+        ? estimateOneRepMax(weight, reps)
         : null,
     // Hevy may send 0 for a measure that was left empty.
     weightKg: set.weight_kg || null,

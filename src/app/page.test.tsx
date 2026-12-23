@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import Home from "./page";
 import { getLatestWorkout } from "@/lib/hevy/workouts";
 import { getSessionUser } from "@/lib/session";
+import { estimateOneRepMax } from "@/lib/training/derive";
 import { getTrainingSummary } from "@/lib/training/summary";
 
 vi.mock("next/cache", () => ({ io: vi.fn() }));
@@ -49,6 +50,26 @@ test("presents the scoring method as a proposal, not an active score", async () 
   expect(html).toContain("no points are calculated yet");
   expect(html).toContain("exercise points = clamp");
   expect(html).toContain("do not award extra points simply for adding sets or volume");
+});
+
+test("compares two players using their own references, not their absolute weights", async () => {
+  vi.mocked(getSessionUser).mockResolvedValue(null);
+  const html = await renderHome();
+  for (const [name, referenceWeight, weeklyWeight] of [
+    ["Marta", 20, 22],
+    ["Dani", 100, 105],
+  ] as const) {
+    const reference = estimateOneRepMax(referenceWeight, 6);
+    const weekly = estimateOneRepMax(weeklyWeight, 6);
+    const change = (weekly / reference - 1) * 100;
+    const points = Math.max(0, Math.min(35, 17.5 + 1.75 * change));
+    const row = html.match(new RegExp(`<tr[^>]*><th[^>]*>${name}</th>.*?</tr>`))?.[0];
+    expect(row).toBeDefined();
+    expect(row).toContain(`${reference} kg`);
+    expect(row).toContain(`${weekly} kg`);
+    expect(row).toContain(`+${Math.round(change)}%`);
+    expect(row).toContain(`${Math.round(points * 10) / 10} / 35`);
+  }
 });
 
 test("keeps the connected training summary on the competition page", async () => {

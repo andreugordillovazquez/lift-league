@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import AnalyticsPage from "./page";
 import { fetchWorkoutsSince } from "@/lib/hevy/workouts";
 import { getSessionUser } from "@/lib/session";
+import { StrengthLevels } from "./strength-levels";
 
 vi.mock("next/cache", () => ({ io: vi.fn() }));
 vi.mock("next/headers", () => ({
@@ -14,6 +15,7 @@ vi.mock("@/lib/session", () => ({
   getSessionUser: vi.fn(),
 }));
 vi.mock("@/lib/hevy/workouts", () => ({ fetchWorkoutsSince: vi.fn() }));
+vi.mock("./strength-levels", () => ({ StrengthLevels: vi.fn(() => null) }));
 
 async function renderPage() {
   const stream = await renderToReadableStream(<AnalyticsPage />);
@@ -66,6 +68,33 @@ test("renders calculated workout data without showing private workout notes", as
   expect(html).toContain("125 kg");
   expect(html).not.toContain("workout-1");
   expect(html).not.toContain("private workout notes");
+  expect(StrengthLevels).toHaveBeenCalledWith(
+    { observations: [{ id: "deadlift", title: "Deadlift", date: new Date(start).toISOString(), estimatedOneRepMaxKg: 100 * (1 + 5 / 30) }] },
+    undefined,
+  );
+});
+
+test("passes only recent derived observations, including exercises without working sets", async () => {
+  vi.mocked(getSessionUser).mockResolvedValue({ id: "user-1", username: "Jane" });
+  const now = Date.now();
+  const workout = (id: string, start: number) => ({
+    id,
+    title: "Private title",
+    description: "Private notes",
+    start_time: new Date(start).toISOString(),
+    end_time: new Date(start + 60_000).toISOString(),
+    exercises: [{ index: 0, title: "Custom exercise", exercise_template_id: "custom", sets: [] }],
+  });
+  vi.mocked(fetchWorkoutsSince).mockResolvedValue([
+    workout("recent", now - 60_000),
+    workout("old", now - 85 * 86_400_000),
+    workout("future", now + 86_400_000),
+  ]);
+  await renderPage();
+  expect(StrengthLevels).toHaveBeenCalledWith(
+    { observations: [{ id: "custom", title: "Custom exercise", date: new Date(now - 60_000).toISOString(), estimatedOneRepMaxKg: null }] },
+    undefined,
+  );
 });
 
 test("offers to reconnect when the Hevy connection has ended", async () => {

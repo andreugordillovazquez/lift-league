@@ -111,6 +111,33 @@ export default function Home({ searchParams }: PageProps<"/">) {
               </div>
               <p className="mt-2 text-xs leading-5 text-slate-400">Points use the unrounded percentage; values shown are rounded to one decimal.</p>
             </article>
+            <article className="analytics-card lg:col-span-2">
+              <h3 className="analytics-card-title">Same exercise · different starting points</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-400">
+                Marta and Dani both log barbell bench press. Their references are median e1RMs
+                from the previous eight weeks; the equivalent sets shown are illustrative.
+                Each example week has one valid session.
+              </p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[42rem] text-left text-sm">
+                  <thead className="text-xs uppercase tracking-wide text-slate-400">
+                    <tr><th scope="col" className="pb-3 pr-4">Player</th><th scope="col" className="pb-3 pr-4">Reference e1RM</th><th scope="col" className="pb-3 pr-4">This week&apos;s set</th><th scope="col" className="pb-3 pr-4">Week e1RM</th><th scope="col" className="pb-3 pr-4">Change</th><th scope="col" className="pb-3">Exercise points</th></tr>
+                  </thead>
+                  <tbody className="text-slate-200">
+                    <tr className="border-t border-white/10"><th scope="row" className="py-3 pr-4 font-medium">Marta</th><td className="py-3 pr-4">24 kg <span className="text-slate-400">(20 kg × 6)</span></td><td className="py-3 pr-4">22 kg × 6</td><td className="py-3 pr-4">26.4 kg</td><td className="py-3 pr-4">+10%</td><td className="py-3">35 / 35</td></tr>
+                    <tr className="border-t border-white/10"><th scope="row" className="py-3 pr-4 font-medium">Dani</th><td className="py-3 pr-4">120 kg <span className="text-slate-400">(100 kg × 6)</span></td><td className="py-3 pr-4">105 kg × 6</td><td className="py-3 pr-4">126 kg</td><td className="py-3 pr-4">+5%</td><td className="py-3">26.3 / 35</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                Marta scores more on this exercise despite lifting less, because her change
+                relative to her own reference is larger. This is not a duel result: other
+                exercises, consistency, missions and handicap would also matter.
+              </p>
+              <p className="mt-2 text-xs leading-5 text-slate-400">
+                These hypothetical sets illustrate the proposal, not targets or training advice.
+              </p>
+            </article>
             <article className="analytics-card">
               <h3 className="analytics-card-title">Volume provides context</h3>
               <p className="mt-3 text-sm leading-6 text-slate-300">
