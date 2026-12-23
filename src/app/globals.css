@@ -24,3 +24,38 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.analytics-page {
+  background: #080f1c;
+  color: #e2e8f0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.analytics-card {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 1rem;
+  background: #101b2c;
+  padding: 1.25rem;
+}
+
+.analytics-card-title {
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.analytics-caption,
+.analytics-empty {
+  margin-top: 0.5rem;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.analytics-eyebrow {
+  color: #bef264;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}

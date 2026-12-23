@@ -11,6 +11,7 @@ import {
 import { getSessionUser, SESSION_COOKIE } from "@/lib/session";
 import { getTrainingSummary } from "@/lib/training/summary";
 import { importIfStale } from "@/lib/training/import";
+import { AppHeader } from "./app-header";
 import { LocalDate } from "./local-date";
 
 const ERRORS: Record<string, string> = {
@@ -21,15 +22,125 @@ const ERRORS: Record<string, string> = {
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 p-8">
-      <header className="flex flex-col gap-2 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight">Lift League</h1>
-        <p className="text-lg opacity-70">A lift league for Hevy.</p>
-      </header>
-      <Suspense fallback={<p className="opacity-70">Loading…</p>}>
-        <SignInError searchParams={searchParams} />
-        <Dashboard />
-      </Suspense>
+    <main className="analytics-page min-h-screen flex-1">
+      <AppHeader active="competition" />
+      <div className="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8">
+        <section>
+          <p className="analytics-eyebrow">Competition</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+            Train together. Compete fairly<span className="text-lime-300">.</span>
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400">
+            Your Hevy history is the starting point for fair matchups. Instant duels,
+            handicaps and weekly scoring are in development.
+          </p>
+        </section>
+        <section aria-label="Competition features in development" className="mt-8 grid gap-3 sm:grid-cols-2">
+          <article className="analytics-card">
+            <p className="analytics-eyebrow">In development</p>
+            <h2 className="mt-2 text-lg font-semibold text-white">Instant duels</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              Challenge a friend and compare recent training, with a personal handicap to make it fair.
+            </p>
+          </article>
+          <article className="analytics-card">
+            <p className="analytics-eyebrow">Planned scoring</p>
+            <h2 className="mt-2 text-lg font-semibold text-white">Up to 100 points per week</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              Consistency: 50 points · Performance: 35 points · Weekly mission: 15 points.
+            </p>
+          </article>
+        </section>
+        <section aria-labelledby="scoring-proposal" className="mt-10">
+          <div className="mb-5">
+            <p className="analytics-eyebrow">Proposal · not active</p>
+            <h2 id="scoring-proposal" className="mt-2 text-2xl font-semibold text-white">How performance points could work</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
+              A draft for the 35-point performance component. The thresholds are illustrative and need testing for fairness; no points are calculated yet.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <article className="analytics-card">
+              <h3 className="analytics-card-title">1. Find your usual level</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                For each exercise, estimate a one-rep maximum (e1RM) from weight and reps.
+                Use the median of your best e1RM per valid session over the previous eight weeks
+                as the reference. Require at least three sessions with that exercise.
+              </p>
+              <p className="mt-3 rounded-lg bg-white/5 p-3 font-mono text-xs leading-6 text-lime-200">
+                e1RM = weight × (1 + reps / 30)
+              </p>
+              <p className="mt-2 text-xs leading-5 text-slate-400">
+                For one rep, use the logged weight. As in the current analytics, cap reps at 12
+                in this estimate; changes above 12 reps are therefore not reflected.
+                A valid session has at least 15 minutes and five working sets; workouts less
+                than three hours apart are merged, as in the league rules.
+              </p>
+            </article>
+            <article className="analytics-card">
+              <h3 className="analytics-card-title">2. Compare with this week</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                Compare the median of this week&apos;s best e1RM per valid session with the reference.
+                Matching it earns 17.5 points; a 10% decrease or increase maps to 0 or 35.
+                Values in between are linear and the result is capped at 0–35.
+              </p>
+              <p className="mt-3 rounded-lg bg-white/5 p-3 font-mono text-xs leading-6 text-lime-200">
+                change % = (week / reference − 1) × 100<br />
+                exercise points = clamp(17.5 + 1.75 × change %, 0, 35)
+              </p>
+              <p className="mt-2 text-xs leading-5 text-slate-400">
+                Average the comparable exercises, rather than adding points for each one.
+              </p>
+            </article>
+            <article className="analytics-card lg:col-span-2">
+              <h3 className="analytics-card-title">Example · reference e1RM: 72 kg</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-400">
+                Hypothetical single-session weeks for the same exercise. A fixed increase of 5 kg is not required.
+              </p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[30rem] text-left text-sm">
+                  <thead className="text-xs uppercase tracking-wide text-slate-400">
+                    <tr><th scope="col" className="pb-3 pr-4">Logged set</th><th scope="col" className="pb-3 pr-4">e1RM</th><th scope="col" className="pb-3 pr-4">Change</th><th scope="col" className="pb-3">Exercise points</th></tr>
+                  </thead>
+                  <tbody className="text-slate-200">
+                    <tr className="border-t border-white/10"><td className="py-3 pr-4">60 kg × 6 reps</td><td className="py-3 pr-4">72 kg</td><td className="py-3 pr-4">0%</td><td className="py-3">17.5 / 35</td></tr>
+                    <tr className="border-t border-white/10"><td className="py-3 pr-4">62 kg × 6 reps</td><td className="py-3 pr-4">74.4 kg</td><td className="py-3 pr-4">+3.3%</td><td className="py-3">23.3 / 35</td></tr>
+                    <tr className="border-t border-white/10"><td className="py-3 pr-4">60 kg × 9 reps</td><td className="py-3 pr-4">78 kg</td><td className="py-3 pr-4">+8.3%</td><td className="py-3">32.1 / 35</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-slate-400">Points use the unrounded percentage; values shown are rounded to one decimal.</p>
+            </article>
+            <article className="analytics-card">
+              <h3 className="analytics-card-title">Volume provides context</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                Show recorded external weight × reps across working sets alongside e1RM,
+                but do not award extra points simply for adding sets or volume. This keeps
+                the score from rewarding more training for its own sake.
+              </p>
+            </article>
+            <article className="analytics-card">
+              <h3 className="analytics-card-title">Fairness and missing data</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                Use comparable exercises from an agreed pool, with warm-ups excluded.
+                New exercises, bodyweight-only or missing-weight sets need another method:
+                mark them unavailable, never as zero. If no exercise is comparable,
+                performance and the total score remain unavailable.
+              </p>
+              <p className="mt-3 text-xs leading-5 text-slate-400">
+                An estimate is not a measured maximum or training advice. The exercise-pool
+                selection and treatment of unweighted exercises remain open decisions.
+              </p>
+            </article>
+          </div>
+        </section>
+        <div className="mt-10">
+          <Suspense fallback={<p className="text-slate-400">Loading…</p>}>
+            <SignInError searchParams={searchParams} />
+            <Dashboard />
+          </Suspense>
+        </div>
+      </div>
     </main>
   );
 }
@@ -39,7 +150,7 @@ async function SignInError({
 }: Pick<PageProps<"/">, "searchParams">) {
   const { error } = await searchParams;
   const message = typeof error === "string" ? ERRORS[error] : undefined;
-  return message ? <p role="alert">{message}</p> : null;
+  return message ? <p role="alert" className="mb-4 text-amber-200">{message}</p> : null;
 }
 
 async function Dashboard() {
@@ -74,7 +185,7 @@ async function Dashboard() {
         <p>You have no workouts in Hevy yet.</p>
       )}
       <Suspense
-        fallback={<p className="opacity-70">Reading your last 12 weeks…</p>}
+        fallback={<p className="text-slate-400">Reading your last 12 weeks…</p>}
       >
         <TrainingHistory userId={user.id} />
       </Suspense>
@@ -93,7 +204,7 @@ async function TrainingHistory({ userId }: { userId: string }) {
   const { sessions, exercises } = await getTrainingSummary(userId);
   const valid = sessions.filter((session) => session.isValid).length;
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-foreground/15 p-6">
+    <section className="analytics-card flex flex-col gap-4">
       <header>
         <p className="text-sm opacity-70">Your last 12 weeks</p>
         <h2 className="text-2xl font-semibold">
@@ -128,7 +239,7 @@ function ConnectButton() {
   return (
     <a
       href="/api/auth/hevy"
-      className="rounded-full bg-foreground px-6 py-3 font-medium text-background"
+      className="inline-block rounded-full bg-lime-300 px-6 py-3 font-medium text-slate-950"
     >
       Connect with Hevy
     </a>
@@ -140,7 +251,7 @@ function WorkoutCard({ workout }: { workout: Workout }) {
     (Date.parse(workout.end_time) - Date.parse(workout.start_time)) / 60_000,
   );
   return (
-    <article className="flex flex-col gap-4 rounded-2xl border border-foreground/15 p-6">
+    <article className="analytics-card flex flex-col gap-4">
       <header>
         <p className="text-sm opacity-70">Your latest workout</p>
         <h2 className="text-2xl font-semibold">{workout.title}</h2>

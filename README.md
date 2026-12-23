@@ -79,6 +79,27 @@ TOKEN_ENCRYPTION_KEY="<development key>"
 
 `TOKEN_ENCRYPTION_KEY` encrypts the Hevy tokens in the database, so everyone who uses the `dev` branch needs the same one. Production has its own, created with `openssl rand -base64 32`.
 
+## Training analytics
+
+After connecting to Hevy, open the **Analytics** tab. **Competition** is the
+main tab; duels, handicaps and weekly scoring are still in development. The
+dashboard reads
+up to 12 weeks of workouts directly from Hevy on each visit; it does not persist
+the full workouts. Its rolling weeks and calendar use UTC days. Unlike league
+scoring, the dashboard counts individual Hevy workouts, not merged sessions.
+
+Volume is recorded external weight multiplied by repetitions in non-warm-up
+working sets; sets without positive weight and repetitions are excluded, so it
+does not represent bodyweight or total physical load. Estimated 1RM uses the
+existing Epley calculation, with repetitions capped at 12. New highs are only
+relative to the available 12-week window, not all-time records.
+
+Muscle-group and equipment analysis require Hevy's `read-exercise` permission,
+which the current OAuth app does not request. Plan adherence also needs a
+training plan; a workout linked to a routine does not prove adherence. The
+experimental training-state labels use transparent illustrative thresholds and
+are not validated assessments, diagnoses, or exercise recommendations.
+
 ## Checks
 
 ```sh

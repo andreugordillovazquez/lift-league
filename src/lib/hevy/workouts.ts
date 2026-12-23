@@ -14,6 +14,7 @@ export type WorkoutSet = {
 export type Workout = {
   id: string;
   title: string;
+  routine_id?: string | null;
   start_time: string;
   end_time: string;
   exercises: {
@@ -56,6 +57,23 @@ export async function fetchWorkouts(
     throw new Error(`Hevy's workouts endpoint answered ${response.status}`);
   }
   return ((await response.json()) as { workouts: Workout[] }).workouts;
+}
+
+/** Reads recent workouts, deduplicating entries that move between pages. */
+export async function fetchWorkoutsSince(userId: string, since: number) {
+  const found = new Map<string, Workout>();
+  for (let page = 1; ; page++) {
+    const workouts = await fetchWorkouts(userId, page);
+    if (!workouts) return null;
+
+    const recent = workouts.filter((workout) => {
+      const start = Date.parse(workout.start_time);
+      if (!Number.isFinite(start)) throw new Error("Hevy returned a workout with an invalid start time");
+      return start >= since;
+    });
+    for (const workout of recent) found.set(workout.id, workout);
+    if (recent.length === 0) return [...found.values()];
+  }
 }
 
 /** Reads the user's most recent workout from Hevy, without storing it. */

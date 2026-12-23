@@ -28,7 +28,7 @@ export type ExerciseBest = Measures & {
 };
 
 /** A set counts if it is not a warm-up and something was logged in it. */
-function isWorkingSet(set: WorkoutSet) {
+export function isWorkingSet(set: WorkoutSet) {
   return (
     set.type !== "warmup" &&
     Boolean(set.reps || set.distance_meters || set.duration_seconds)
