@@ -11,10 +11,13 @@ git clone https://github.com/andreugordillovazquez/lift-league
 cd lift-league
 ```
 
-[Connect the database](#connect-the-database), then:
-
 ```sh
 npm install
+```
+
+[Connect the database](#connect-the-database), then start the app:
+
+```sh
 npm run dev
 ```
 
@@ -22,9 +25,7 @@ Open http://localhost:3000. The health check is at `/api/health`.
 
 ## Connect the database
 
-The app reads `DATABASE_URL` from `.env.local`. The database is Neon Postgres.
-
-**The steps below connect you to the production database.** Anything you change there is real.
+Local development uses the `dev` branch of the Neon Postgres database. Production gets its connection from Vercel, so you never need it on your machine.
 
 1. Ask the project owner to invite you to the `Lift League` project in Neon, with the Editor role.
 2. Create your Neon account with the email address that was invited, and sign in:
@@ -33,19 +34,13 @@ The app reads `DATABASE_URL` from `.env.local`. The database is Neon Postgres.
    npx neonctl auth
    ```
 
-3. Get the pooled connection string:
+3. Select the `dev` branch. This writes its `DATABASE_URL` to `.env.local`:
 
    ```sh
-   npx neonctl connection-string --pooled --project-id patient-credit-66710712
+   npx neonctl checkout dev --project-id patient-credit-66710712
    ```
 
-4. Put it in `.env.local`:
-
-   ```sh
-   DATABASE_URL="<connection string>"
-   ```
-
-5. With the app running, check the connection:
+4. With the app running, check the connection:
 
    ```sh
    curl http://localhost:3000/api/health
